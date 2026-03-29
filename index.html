@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Граматическо Приключение</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap');
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            min-height: 100vh;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .btn-choice {
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .btn-choice:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .correct {
+            background-color: #4ade80 !important;
+            color: white !important;
+        }
+        .wrong {
+            background-color: #f87171 !important;
+            color: white !important;
+        }
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center">
+
+    <div id="game-container" class="max-w-2xl w-full card p-6 md:p-8">
+        <!-- Header -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-orange-600">Граматикос 🛡️</h1>
+                <p id="section-title" class="text-sm text-gray-500 font-semibold uppercase tracking-wider"></p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs uppercase text-gray-400">Точки</span>
+                <div id="score" class="text-2xl font-bold text-blue-600">0</div>
+            </div>
+        </div>
+
+        <!-- Progress -->
+        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+            <div id="progress" class="bg-orange-500 h-2.5 rounded-full progress-bar" style="width: 0%"></div>
+        </div>
+
+        <!-- Game Screens -->
+        <div id="start-screen" class="text-center">
+            <h2 class="text-3xl font-bold mb-4 text-gray-800">Добре дошъл, малък откривателю!</h2>
+            <p class="text-gray-600 mb-8">Готов ли си да станеш майстор на българския език? Премини през трите нива и събери всички 30 златни пера!</p>
+            <button onclick="startLevel(0)" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-10 rounded-full text-xl shadow-lg transition-transform active:scale-95">
+                Започни Приключението 🚀
+            </button>
+        </div>
+
+        <div id="rule-screen" class="hidden text-center">
+            <div class="bg-blue-50 p-6 rounded-xl border-l-4 border-blue-500 mb-6">
+                <h3 class="text-xl font-bold mb-2 text-blue-800">📜 Правило за нивото:</h3>
+                <p id="rule-text" class="text-gray-700"></p>
+            </div>
+            <button onclick="nextQuestion()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-8 rounded-full shadow-md">Разбрах!</button>
+        </div>
+
+        <div id="question-screen" class="hidden">
+            <div class="text-center mb-8">
+                <p id="question-text" class="text-3xl font-bold text-gray-800 mb-4 tracking-wide"></p>
+                <p class="text-sm text-gray-500">Избери правилната буква или предлог:</p>
+            </div>
+            <div id="options" class="grid grid-cols-2 gap-4">
+                <!-- Options will be injected here -->
+            </div>
+            <div id="feedback" class="mt-6 text-center h-8 font-bold"></div>
+        </div>
+
+        <div id="result-screen" class="hidden text-center">
+            <h2 class="text-4xl font-bold mb-2 text-orange-600">Браво! 🎉</h2>
+            <p class="text-xl text-gray-700 mb-6">Ти завърши своето приключение!</p>
+            <div class="bg-yellow-100 p-8 rounded-2xl mb-8 inline-block">
+                <span class="text-5xl block mb-2">🏆</span>
+                <span class="text-2xl font-bold">Твоят резултат:</span>
+                <div class="text-6xl font-black text-orange-500 mt-2"><span id="final-score">0</span> / 30</div>
+            </div>
+            <br>
+            <button onclick="location.reload()" class="text-blue-600 font-bold hover:underline">Опитай пак</button>
+        </div>
+    </div>
+
+    <script>
+        const gameData = [
+            {
+                title: "Островът на ЙО и ЬО 🏝️",
+                rule: "<b>ЙО</b> се пише в началото на думата или след гласна.<br><b>ЬО</b> се пише винаги след съгласна буква.",
+                questions: [
+                    { word: "__рдън", options: ["Йо", "Ьо"], correct: "Йо" },
+                    { word: "Кол__", options: ["йо", "ьо"], correct: "ьо" },
+                    { word: "Ма__неза", options: ["йо", "ьо"], correct: "йо" },
+                    { word: "Панд__", options: ["йо", "ьо"], correct: "ьо" },
+                    { word: "__вко", options: ["Йо", "Ьо"], correct: "Йо" },
+                    { word: "Шоф__р", options: ["йо", "ьо"], correct: "ьо" },
+                    { word: "Ра__н", options: ["йо", "ьо"], correct: "йо" },
+                    { word: "Акть__р", options: ["йо", "ьо"], correct: "ьо" },
+                    { word: "Тан__", options: ["йо", "ьо"], correct: "ьо" },
+                    { word: "__гурт", options: ["Йо", "Ьо"], correct: "Йо" }
+                ]
+            },
+            {
+                title: "Мостът на В и ВЪВ 🌉",
+                rule: "Пишем <b>ВЪВ</b>, когато следващата дума започва с буква <b>В</b> или <b>Ф</b>.<br>Във всички останали случаи пишем <b>В</b>.",
+                questions: [
+                    { word: "__ водата", options: ["в", "във"], correct: "в" },
+                    { word: "__ вазата", options: ["в", "във"], correct: "във" },
+                    { word: "__ фурната", options: ["в", "във"], correct: "във" },
+                    { word: "__ училище", options: ["в", "във"], correct: "в" },
+                    { word: "__ фенер", options: ["в", "във"], correct: "във" },
+                    { word: "__ влака", options: ["в", "във"], correct: "във" },
+                    { word: "__ парка", options: ["в", "във"], correct: "в" },
+                    { word: "__ филм", options: ["в", "във"], correct: "във" },
+                    { word: "__ джоба", options: ["в", "във"], correct: "в" },
+                    { word: "__ вестник", options: ["в", "във"], correct: "във" }
+                ]
+            },
+            {
+                title: "Пещерата на С и СЪС 🦇",
+                rule: "Пишем <b>СЪС</b>, когато следващата дума започва с буква <b>С</b> или <b>З</b>.<br>Във всички останали случаи пишем <b>С</b>.",
+                questions: [
+                    { word: "__ мама", options: ["с", "със"], correct: "с" },
+                    { word: "__ сол", options: ["с", "със"], correct: "със" },
+                    { word: "__ зъб", options: ["с", "със"], correct: "със" },
+                    { word: "__ приятел", options: ["с", "със"], correct: "с" },
+                    { word: "__ слон", options: ["с", "със"], correct: "със" },
+                    { word: "__ захар", options: ["с", "със"], correct: "със" },
+                    { word: "__ куче", options: ["с", "със"], correct: "с" },
+                    { word: "__ знаме", options: ["с", "със"], correct: "със" },
+                    { word: "__ слънце", options: ["с", "със"], correct: "със" },
+                    { word: "__ радост", options: ["с", "със"], correct: "с" }
+                ]
+            }
+        ];
+
+        let currentLevel = 0;
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        const startScreen = document.getElementById('start-screen');
+        const ruleScreen = document.getElementById('rule-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const feedback = document.getElementById('feedback');
+
+        function startLevel(lvl) {
+            currentLevel = lvl;
+            currentQuestionIdx = -1; // Will be incremented in nextQuestion
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            
+            document.getElementById('section-title').innerText = gameData[currentLevel].title;
+            document.getElementById('rule-text').innerHTML = gameData[currentLevel].rule;
+            
+            ruleScreen.classList.remove('hidden');
+            questionScreen.classList.add('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIdx++;
+            
+            if (currentQuestionIdx >= gameData[currentLevel].questions.length) {
+                if (currentLevel < gameData.length - 1) {
+                    startLevel(currentLevel + 1);
+                } else {
+                    showFinalResults();
+                }
+                return;
+            }
+
+            canAnswer = true;
+            ruleScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            feedback.innerText = "";
+            
+            const q = gameData[currentLevel].questions[currentQuestionIdx];
+            document.getElementById('question-text').innerText = q.word;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = "";
+            
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.innerText = opt;
+                btn.className = "btn-choice bg-white py-4 px-6 rounded-xl border-2 border-gray-100 text-2xl font-bold shadow-sm hover:border-orange-300";
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            updateProgress();
+        }
+
+        function checkAnswer(selected, btn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const q = gameData[currentLevel].questions[currentQuestionIdx];
+            const allBtns = document.querySelectorAll('.btn-choice');
+
+            if (selected === q.correct) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('score').innerText = score;
+                feedback.innerText = "Браво! ✨";
+                feedback.className = "mt-6 text-center h-8 font-bold text-green-500";
+            } else {
+                btn.classList.add('wrong');
+                feedback.innerText = `Опа! Верен отговор: ${q.correct}`;
+                feedback.className = "mt-6 text-center h-8 font-bold text-red-500";
+                // Highlight correct one
+                allBtns.forEach(b => {
+                    if (b.innerText === q.correct) b.classList.add('correct');
+                });
+            }
+
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500);
+        }
+
+        function updateProgress() {
+            const totalQuestions = 30;
+            const currentTotalIdx = (currentLevel * 10) + currentQuestionIdx;
+            const percent = (currentTotalIdx / totalQuestions) * 100;
+            document.getElementById('progress').style.width = percent + "%";
+        }
+
+        function showFinalResults() {
+            questionScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('progress').style.width = "100%";
+        }
+    </script>
+</body>
+</html>
